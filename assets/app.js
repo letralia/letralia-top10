@@ -2070,7 +2070,7 @@
 
       <section class="ac-sec" id="ac-citar">${cab(4)}
         <p class="ac-cita-et">${t('ac.cita.web')}</p>
-        <div class="ac-cita"><p class="cita" id="cita-plataforma">${esc(t('cita.plataforma'))}</p><button class="boton" data-copiar="cita-plataforma">${t('pf.copiar')}</button></div>
+        <div class="ac-cita"><p class="cita" id="cita-plataforma">${esc(t('cita.plataforma')).replace(/(https:\/\/doi\.org\/\S+)/, '<a href="$1">$1</a>')}</p><button class="boton" data-copiar="cita-plataforma">${t('pf.copiar')}</button></div>
         <p class="ac-cita-et">${t('ac.cita.datos')}</p>
         <div class="ac-cita"><p class="cita" id="cita-datos-ac">${esc(t('cita.datos')).replace(/(https:\/\/doi\.org\/\S+)/, '<a href="$1">$1</a>')}</p><button class="boton" data-copiar="cita-datos-ac">${t('pf.copiar')}</button></div>
         <p class="ac-nota">${t('ac.version')}</p></section>
