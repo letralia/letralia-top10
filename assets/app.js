@@ -1980,7 +1980,6 @@
           <p class="pub-tipo">${t('pub.atlas.tipo')}</p>
           <h3 class="pub-tit">${t('at.titulo')}</h3>
           <p class="pub-aut">${t('at.autores')}</p>
-          <p class="pub-desc">${t('pub.atlas.desc')}</p>
           <ul class="pub-cifras">${[[344501, 'ediciones'], [252854, 'obras'], [97936, 'autores'], [9, 'infra']].map(([v, k]) => `<li><b>${f(v)}</b>${t('pub.c.' + k)}</li>`).join('')}</ul>
           <div class="pub-acc">
             <div class="pub-botones">${botonPub(DOI.atlas, t('dg.atlas.es'), t('pub.pdf', { p: f(345), mb: f(12.2, 1) }))}${botonPub(DOI.atlasEn, t('dg.atlas.en'), t('pub.pdf', { p: f(147), mb: f(5.3, 1) }))}</div>
@@ -2031,7 +2030,7 @@
     const cab = i => `<h2 class="ac-h"><span class="ac-n">${n(i)}</span>${t(SEC[i][1])}</h2>`;
     const lista = k => `<ol>${t(k).split('|').map(x => `<li>${esc(x)}</li>`).join('')}</ol>`;
     // Ficha del proyecto
-    const ficha = [['ac.f.titulo', t('ac.f.titulo.v')], ['ac.f.ref', 'PID2023-152400OB-I00'], ['ac.f.ip', 'Ana Gallego Cuiñas<br>Daniel Torres-Salinas'],
+    const ficha = [['ac.f.titulo', t('ac.f.titulo.v')], ['ac.f.ref', 'PID2023-152400OB-I00'], ['ac.f.ip', 'Ana Gallego Cuiñas<br>Daniel Torres-Salinas'], ['ac.f.equipo', 'Wenceslao Arroyo-Machado'],
       ['ac.f.inst', t('ac.f.inst.v')], ['ac.f.fin', t('ac.f.fin.v')]].map(([k, v]) => `<div><dt>${t(k)}</dt><dd>${v}</dd></div>`).join('');
     // Licencia: las tres condiciones de CC BY-NC-ND, cada una con su sello
     const sello = (s, k) => `<li><span class="ac-sello">${s}</span><b>${t('ac.lic.' + k)}</b><span>${t('ac.lic.' + k + '.d')}</span></li>`;
