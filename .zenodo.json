@@ -1,0 +1,49 @@
+{
+  "title": "Letralia TOP10: la cima de la ficción editada en España, 2001-2025",
+  "upload_type": "software",
+  "description": "<p>Código y contenido de la plataforma web Letralia TOP10, que enseña la cima de la ficción editada en España entre 2001 y 2025 con los datos del proyecto LETRAL-IA. Web: <a href=\"https://letralia.github.io/letralia-top10/\">https://letralia.github.io/letralia-top10/</a>.</p><p>Datos de la plataforma: <a href=\"https://doi.org/10.5281/zenodo.25079749\">https://doi.org/10.5281/zenodo.25079749</a>.</p><p>Proyecto de I+D+i LETRAL-IA «Tecnologías del escritor: producción, circulación y recepción de la cultura literaria en la era de la inteligencia artificial» (PID2023-152400OB-I00), financiado por MICIU/AEI/10.13039/501100011033 y por FEDER, UE.</p>",
+  "version": "1.0",
+  "creators": [
+    {
+      "name": "Torres-Salinas, Daniel",
+      "affiliation": "Universidad de Granada",
+      "orcid": "0000-0001-8790-3314"
+    },
+    {
+      "name": "Gallego Cuiñas, Ana",
+      "affiliation": "Universidad de Granada",
+      "orcid": "0000-0002-7270-1135"
+    }
+  ],
+  "license": "cc-by-nc-nd-4.0",
+  "access_right": "open",
+  "language": "spa",
+  "keywords": [
+    "cultumetría",
+    "ficción",
+    "mercado editorial",
+    "España",
+    "lectura",
+    "bibliotecas",
+    "GD",
+    "Wikipedia",
+    "indicadores"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "10.5281/zenodo.24387853",
+      "relation": "isDerivedFrom",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "10.5281/zenodo.25002350",
+      "relation": "isSupplementTo",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "10.5281/zenodo.25079749",
+      "relation": "requires",
+      "scheme": "doi"
+    }
+  ]
+}
