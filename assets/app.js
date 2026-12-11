@@ -33,6 +33,9 @@
   const NFC = new Intl.NumberFormat(LOC, { notation: 'compact', maximumFractionDigits: 1 });
   const vacio = v => v == null || v === '' || Number.isNaN(v);
   const NC = () => `<i class="nc">${t('nc')}</i>`;
+  // Obra sin artículo de Wikipedia enlazado: un guion discreto (con ayuda al pasar el ratón) en lugar de «no consta» en cada fila
+  const NWPO = () => `<span class="nc-o" tabindex="0" data-ayuda="${esc(t('ay.sin.wp'))}">—</span>`;
+  const NWP = () => `<span class="nc-wp" tabindex="0" data-ayuda="${esc(t('ay.sne'))}">${t('nc.wp')}</span>`;   // Wikipedia de autores y editoriales: sin obras enlazadas a un artículo
   const f = (v, d = 0) => (vacio(v) ? NC() : NFS[d].format(v));
   const filnc = v => (vacio(v) ? NC() : NFS[v >= 100 ? 0 : v >= 10 ? 1 : 2].format(v));
   let regiones = null;
@@ -48,6 +51,8 @@
     return `<span class="casillas" role="img" aria-label="${esc(en.length ? t('cs.aria', { l: en.join(', ') }) : t('cs.ninguna'))}">${
       KIS.map(k => `<i class="cs p-${k}${o[k + '_top10'] ? ' on' : ''}" title="${PLAT[k]}: ${esc(t(o[k + '_top10'] ? 'cs.si' : 'cs.no'))}">${INICIAL[k]}</i>`).join('')}</span>`;
   };
+  // Notas al pie de una tabla: un solo párrafo, con una etiqueta inicial (y, si se pide, el aviso de investigación experimental).
+  const notasP = (partes, extra = '') => `<p><span class="notas-et">${t('notas.et')}</span>${partes.filter(Boolean).join(' ')}${extra}</p>`;
   const leyendaCasillas = () => `<span class="leyenda">${KIS.map(k => `<span><i class="cs p-${k} on" aria-hidden="true">${INICIAL[k]}</i>${PLAT[k]}</span>`).join('')}<span class="gris">${t('cs.leyenda')}</span></span>`;
   const PLAT_DE = { GD: 'gd', Goodreads: 'gd', CCBIP: 'cc', REBIUN: 'rb', Wikipedia: 'wp', DILVE: 'dl', 'Open Library': 'ol' };
   const volver = () => {
@@ -118,13 +123,12 @@
       <header class="cab">
         <a class="marca" href="index.html"><img src="../assets/logo.png" alt=""><span>Letralia <b class="top10">TOP10</b></span></a>
         <nav>${NAV.map(p => `<a href="${p}.html"${act(p)}>${t('nav.' + p)}</a>`).join('')}</nav>
-        ${PAGE === 'index' ? '' : `<div class="busca"><input type="search" id="q" placeholder="${esc(t('buscar'))}" aria-label="${esc(t('buscar'))}" autocomplete="off"><div class="qres" id="qres" hidden></div></div>`}
         <div class="idioma">${['es', 'en'].map(l => (l === LANG ? `<b class="lg">${BANDERA[l]}${l.toUpperCase()}</b>` : `<a class="lg" href="${esc(urlOtra)}" lang="${l}" hreflang="${l}" title="${l === 'es' ? 'Español' : 'English'}">${BANDERA[l]}${l.toUpperCase()}</a>`)).join('')}</div>
       </header>
       <main id="main"><p class="cargando">${t('cargando')}</p></main>
       <footer class="pie"><span id="pie-datos"></span><span>${t('pie.licencia')}</span></footer>`;
     resumen().then(r => { $('#pie-datos').textContent = t('pie.prototipo', { fecha: new Date(r.fecha_datos + 'T12:00:00').toLocaleDateString(LOC, { day: 'numeric', month: 'long', year: 'numeric' }) }); }).catch(() => {});
-    if ($('#q')) buscador($('#q'), $('#qres'));   // en la portada el buscador va en el centro de la página
+    // El buscador solo está en la portada, en el centro de la página (la cabecera ya no lo lleva).
   }
   const pon = html => { $('#main').innerHTML = html; };
   const titulo = s => { document.title = s ? `${s} · Letralia TOP10` : 'Letralia TOP10'; };
@@ -238,7 +242,7 @@
   };
   async function rankings() {
     const st = {
-      tipo: ['obras', 'autores', 'editoriales'].includes(Q.get('tipo')) ? Q.get('tipo') : 'autores',
+      tipo: ['obras', 'autores', 'editoriales'].includes(Q.get('tipo')) ? Q.get('tipo') : 'obras',
       per: PERIODOS.includes(Q.get('per')) ? Q.get('per') : 'global', ord: Q.get('ord') || '', ver: Q.get('ver') || '',
       pl: Q.get('pl') || 'ki', pag: Math.max(1, +Q.get('pag') || 1), nom: Q.get('nom') || '', f: {},
     };
@@ -379,13 +383,13 @@
         const tipo = ([c, , d]) => (d === 'ilnc' ? 'log' : /pct/.test(c) ? 'pct' : c === 'gd_media' ? 'lin' : 'log');
         const esc_ = C.map(c => escala(c[0], tipo(c)));
         head = cabNombre + C.map(([c, lab]) => th(c, t(lab), st.pl)).join('');
-        body = vis.map((r, i) => `<tr>${pos(i)}${nombre(r)}${C.map(([c, , d], j) => celda(r[c], fcol(r[c], d), esc_[j], st.pl)).join('')}</tr>`).join('');
+        body = vis.map((r, i) => `<tr>${pos(i)}${nombre(r)}${C.map(([c, , d], j) => celda(r[c], st.pl === 'wp' && vacio(r[c]) ? (esObra() ? NWPO() : NWP()) : fcol(r[c], d), esc_[j], st.pl)).join('')}</tr>`).join('');
       } else if (esObra()) {
         const esK = Object.fromEntries(KIS.map(k => [k, escala(medida(k), st.ver === 'pct' ? 'pct' : 'log')])), esDl = escala('dl_ediciones', 'log');
         const ud = k => (st.ver === 'pct' ? t('ver.pct').toLowerCase() : t('un.' + k));
         head = cabNombre + KIS.map(k => th(k, t('ord.' + k), k, ud(k))).join('') + th('dl', t('col.ed'), 'dl', t('un.dl')) + th('transv', t('col.transv'), '', '&nbsp;');
         body = vis.map((o, i) => `<tr>${pos(i)}${nombre(o)}
-          ${KIS.map(k => celda(o[medida(k)], fmed(o[medida(k)]), esK[k], k, [!vacio(o[RAW[k]]) && NFS[0].format(o[RAW[k]]) + ' ' + esc(t('un.' + k)), !vacio(o[k + '_ilnc']) && 'ILNC ' + filnc(o[k + '_ilnc']), !vacio(o[k + '_pct']) && esc(t('ver.pct').toLowerCase()) + ' ' + f(o[k + '_pct'], 1)].filter(Boolean).join(' · '))).join('')}
+          ${KIS.map(k => celda(o[medida(k)], k === 'wp' && vacio(o[medida(k)]) ? NWPO() : fmed(o[medida(k)]), esK[k], k, [!vacio(o[RAW[k]]) && NFS[0].format(o[RAW[k]]) + ' ' + esc(t('un.' + k)), !vacio(o[k + '_ilnc']) && 'ILNC ' + filnc(o[k + '_ilnc']), !vacio(o[k + '_pct']) && esc(t('ver.pct').toLowerCase()) + ' ' + f(o[k + '_pct'], 1)].filter(Boolean).join(' · '))).join('')}
           ${celda(o.dl_ediciones, f(o.dl_ediciones), esDl, 'dl')}<td class="tv">${casillas(o)}</td></tr>`).join('');
       } else {
         const esK = Object.fromEntries(KIS.map(k => [k, escala(medida(k), st.ver === 'pp' ? 'pct' : st.ver === 'valor' ? 'log' : 'lin')]));
@@ -394,7 +398,7 @@
         const esI = escala('n_obras_incluidas', 'lin'), esP = escala('pct_incluidas', 'pct');
         head = cabNombre + th('incl', t('col.obras_top')) + th('pctincl', t('col.pct_top')) + KIS.map(k => th(k, t('ord.' + k), k, udA(k))).join('');
         body = vis.map((a, i) => `<tr>${pos(i)}${nombre(a)}${celda(a.n_obras_incluidas, f(a.n_obras_incluidas), esI)}${celda(a.pct_incluidas, f(a.pct_incluidas, 1), esP)}
-          ${KIS.map(k => celda(a[medida(k)], fmed(a[medida(k)]), esK[k], k, titA(a, k))).join('')}</tr>`).join('');
+          ${KIS.map(k => celda(a[medida(k)], k === 'wp' && vacio(a[medida(k)]) ? NWP() : fmed(a[medida(k)]), esK[k], k, k === 'wp' && vacio(a[medida(k)]) ? '' : titA(a, k))).join('')}</tr>`).join('');
       }
       let rec = `${f(total)} ${t(st.tipo)}`;
       const campo = C ? st.ord : KIS.includes(st.ord) ? medida(st.ord) : null;
@@ -404,8 +408,9 @@
       $('#pag').innerHTML = pags > 1 ? `<button data-p="${st.pag - 1}"${st.pag === 1 ? ' disabled' : ''}>${t('rk.ant')}</button><span>${t('rk.pag', { a: f(st.pag), b: f(pags) })}</span><button data-p="${st.pag + 1}"${st.pag === pags ? ' disabled' : ''}>${t('rk.sig')}</button>` : '';
       const notas = C ? [esObra() ? 'nota.pl.obra' : 'nota.pl.agente', st.pl === 'gd' ? 'nota.pl.gd' : st.pl === 'cc' ? 'nota.pl.cc' : st.pl === 'ol' ? 'nota.pl.ol' : st.pl === 'wp' && esObra() ? 'nota.pl.wp' : st.pl === 'rb' && esObra() ? 'nota.ilnc' : null, esObra() ? 'nota.variantes' : null]
         : esObra() ? [st.ver === 'valor' ? 'nota.bruto' : null, 'nota.transv', 'nota.variantes'] : [st.ver === 'valor' ? 'nota.bruto.ag' : st.ver === 'h' ? 'nota.h' : 'nota.pp'];
-      $('#notas').innerHTML = ['nota.orden', ...notas, 'nota.barras'].filter(Boolean).map(k => `<p>${t(k)}</p>`).join('')
-        + (esObra() && !C ? `<p>${leyendaCasillas()}</p>` : '');   // leyenda de las casillas: abajo, con las notas
+      $('#notas').innerHTML = notasP(['nota.orden', ...notas, 'nota.barras'].filter(Boolean).map(k => t(k)),
+        (esObra() && !C ? ' ' + leyendaCasillas() : '')   // leyenda de las casillas, dentro del mismo párrafo
+        + ` <span class="aviso-exp">${t('aviso.exp', { equipo: `<a href="acerca.html#ac-equipo">${t('aviso.equipo')}</a>` })}</span>`);
       url();
     }
 
@@ -439,7 +444,7 @@
     async function monta() {
       ajusta();
       titulo(`${t('nav.rankings')}: ${t('rk.' + st.tipo)}`);
-      pon(`<div class="pestanas">${['autores', 'editoriales', 'obras'].map(x => `<a href="rankings.html?tipo=${x}" data-tipo="${x}"${x === st.tipo ? ' class="activo"' : ''}>${ICO_ENT[x]}${t('rk.' + x)}</a>`).join('')}</div>
+      pon(`<div class="pestanas">${['obras', 'autores', 'editoriales'].map(x => `<a href="rankings.html?tipo=${x}" data-tipo="${x}"${x === st.tipo ? ' class="activo"' : ''}>${ICO_ENT[x]}${t('rk.' + x)}</a>`).join('')}</div>
         <div id="controles"></div><p class="recuento" id="recuento">${t('cargando')}</p>
         <div class="tabla-caja" id="tabla"></div><div class="pag" id="pag"></div><div class="notas" id="notas"></div>`);
       DATA = await datos(st.tipo + '.csv');
@@ -525,13 +530,13 @@
     const orden = !campo ? filas : [...filas].sort((a, b) => { const va = a.o[campo], vb = b.o[campo]; return vacio(va) ? (vacio(vb) ? 0 : 1) : vacio(vb) ? -1 : vb - va; });
     const os = filas.map(x => x.o), es = Object.fromEntries(COLS_PF.map(([k, c]) => [k, escalaDe(os, c, 'log')]));
     const head = `<th></th><th>${t('col.obra')}</th>${COLS_PF.map(([k]) => thOrden(k, k === 'dl' ? t('col.ed') : t('ord.' + k), ord, k, t('un.' + k), 'tord')).join('')}${thOrden('transv', t('col.transv'), ord, '', '&nbsp;', 'tord')}`;
-    const body = orden.slice(0, maximo).map((x, i) => `<tr><td class="pos">${i + 1}</td>${nombre(x)}${COLS_PF.map(([k, c]) => celdaN(x.o[c], f(x.o[c]), es[k], k, k === 'dl' ? '' : titCelda(x.o, k))).join('')}<td class="tv">${casillas(x.o)}</td></tr>`).join('');
+    const body = orden.slice(0, maximo).map((x, i) => `<tr><td class="pos">${i + 1}</td>${nombre(x)}${COLS_PF.map(([k, c]) => celdaN(x.o[c], k === 'wp' && vacio(x.o[c]) ? NWPO() : f(x.o[c]), es[k], k, k === 'dl' ? '' : titCelda(x.o, k))).join('')}<td class="tv">${casillas(x.o)}</td></tr>`).join('');
     return `<table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
   }
   function tablaPerfil(id, filas, nombre, notas, maximo = 100) {
     TABLAS[id] = { filas, nombre, maximo, ord: 'transv' };
     return `<div class="tabla-caja tabla-rk" id="${id}">${pintaTablaPerfil(id)}</div>
-      <div class="notas">${[t('nota.orden'), ...notas, leyendaCasillas(), filas.length > maximo ? t('pf.primeras', { a: f(maximo), b: f(filas.length) }) : ''].filter(Boolean).map(p => `<p>${p}</p>`).join('')}</div>`;
+      <div class="notas">${notasP([t('nota.orden'), ...notas, filas.length > maximo ? t('pf.primeras', { a: f(maximo), b: f(filas.length) }) : ''], ' ' + leyendaCasillas())}</div>`;
   }
   const tablaObras = lista => tablaPerfil('t-obras', unicas(lista).map(o => ({ o })), ({ o }) => {
     const sub = [natural(o.autor), o.anio, o.editorial].filter(Boolean).join(' · ');
@@ -658,7 +663,7 @@
   });
 
   // Cabecera común de las fichas: una cifra por plataforma (dato bruto y puesto) y los ejes de la escalera de cuatro tramos
-  const cifraPf = (k, v, extra) => `<div class="cifra p-${k}"><span class="pl">${PLAT[k]}</span><b${vacio(v) ? '' : ` title="${NFS[0].format(v)} ${esc(t('un.' + k))}"`}>${vacio(v) ? NC() : v >= 1e6 ? NFC.format(v) : NFS[0].format(v)}</b><span class="ud">${t('un.' + k)}</span><span class="pu">${extra}</span></div>`;
+  const cifraPf = (k, v, extra, nc) => `<div class="cifra p-${k}"><span class="pl">${PLAT[k]}</span><b${vacio(v) ? '' : ` title="${NFS[0].format(v)} ${esc(t('un.' + k))}"`}>${vacio(v) ? (nc || NC()) : v >= 1e6 ? NFC.format(v) : NFS[0].format(v)}</b><span class="ud">${t('un.' + k)}</span><span class="pu">${extra}</span></div>`;
   const ejesPf = val => `<div class="fila ejes"><div></div><div class="escalera-ejes">${[1, 2, 3, 4].map(i => `<span>${t('pf.tramo.' + i)}</span>`).join('')}</div><div class="val">${val}</div></div>`;
 
   // ------------------------------------------------------------------ perfil de obra
@@ -762,7 +767,7 @@
       const fila = k => {
         const tr = String(r[k + '_tramos'] || '').split('|').map(Number), n = tr.length === 4 ? tr.reduce((a, b) => a + b, 0) : 0, pp = r[k + '_pp10'];
         const celdas = n ? tr.map((c, i) => `<span title="${esc(t('pf.tramo.' + (i + 1)))}: ${f(c)} (${f((100 * c) / n, 1)}${PC})"><i style="width:${((100 * c) / n).toFixed(1)}%"></i></span>`).join('') : '<span></span>'.repeat(4);
-        const val = !n || vacio(pp) ? NC() : `<b>${f(pp, 1)}${PC}</b><span class="sub">${t('pf.pp.veces', { x: f(pp / 10, 1) })} · h ${f(r[k + '_h'])}</span>`;
+        const val = !n || vacio(pp) ? (k === 'wp' && !r.wp_n_obras_articulo ? NWP() : NC()) : `<b>${f(pp, 1)}${PC}</b><span class="sub">${t('pf.pp.veces', { x: f(pp / 10, 1) })} · h ${f(r[k + '_h'])}</span>`;
         return `<div class="fila p-${k}"><div><i class="punto"></i>${t('ki.' + k)}</div><div><div class="escalera reparto">${celdas}</div>${n ? `<div class="escalera-ejes cuentas">${tr.map(c => `<span>${f(c)}</span>`).join('')}</div>` : ''}</div><div class="val">${val}</div></div>`;
       };
       const incluidas = () => `<div class="fila"><div>${t('pf.incl')}</div><div><div class="barra"><i style="width:${Math.min(100, r.pct_incluidas || 0)}%"></i></div></div>
@@ -779,7 +784,7 @@
           ${top.length ? `<h2>${t('pf.sus_autores')}</h2>${barrasH(top.map(a => [enlace('autor', a.id, natural(a.nombre), a.perfil), a.n]))}<p class="gris nota-g">${t('pf.autores.nota')}</p>` : ''}`;
       }
       $('#cuerpo').innerHTML = `
-        <div class="cifras">${KIS.map(k => cifraPf(k, r[RAW[k]], puesto(RAW[k]))).join('')}${cifraPf('dl', r.n_isbn, t(r.n_obras === 1 ? 'pf.de_obra1' : 'pf.de_obras', { n: f(r.n_obras) }))}</div>
+        <div class="cifras">${KIS.map(k => cifraPf(k, r[RAW[k]], puesto(RAW[k]), k === 'wp' ? NWP() : null)).join('')}${cifraPf('dl', r.n_isbn, t(r.n_obras === 1 ? 'pf.de_obra1' : 'pf.de_obras', { n: f(r.n_obras) }))}</div>
         <p class="notas-c">${t(esAutor ? 'pf.cifras.nota_aut' : 'pf.cifras.nota_ed', { per: per === 'global' ? t('per.global') : per })}</p>
         <h2 data-ix="retrato">${t('pf.retrato')}</h2><p class="gris">${t('pf.retrato.agente')}</p>
         <div class="retrato retrato-ag">${ejesPf(t('ver.pp'))}${KIS.map(fila).join('')}${incluidas()}</div>
@@ -789,7 +794,7 @@
           [t('ki.gd'), 'gd', [dato(t('pf.d.gd_total'), vacio(r.gd_valoraciones) ? null : f(r.gd_valoraciones)), dato(t('pf.d.gd_resenas_ag'), vacio(r.gd_resenas) ? null : f(r.gd_resenas)), dato(t('pf.d.gd_media_ag'), vacio(r.gd_media) ? null : f(r.gd_media, 2))]],
           [t('ki.cc'), 'cc', [dato(t('pf.d.cc_total'), vacio(r.cc_prestamos) ? null : f(r.cc_prestamos)), dato(t('pf.d.cc_ej_ag'), vacio(r.cc_ejemplares) ? null : f(r.cc_ejemplares)), dato(t('pf.d.cc_bib_ag'), vacio(r.cc_bibliotecas) ? null : f(r.cc_bibliotecas))]],
           [t('ki.rb'), 'rb', [dato(t('pf.d.rb_centros_ag'), vacio(r.rb_centros) ? null : f(r.rb_centros)), dato(t('pf.d.rb_pct'), f(r.rb_pct_obras, 1) + PC)]],
-          [t('ki.wp'), 'wp', [dato(t('pf.d.wp_obras'), f(r.wp_n_obras_articulo)),
+          [t('ki.wp'), 'wp', [dato(t('pf.d.wp_obras'), r.wp_n_obras_articulo ? f(r.wp_n_obras_articulo) : NWP()),
             esAutor ? dato(t('pf.d.wp_art'), vacio(g.wp_vistas_articulo) ? null : f(g.wp_vistas_articulo)) : '', esAutor ? dato(t('pf.d.wp_art12'), vacio(g.wp_vistas_12m_articulo) ? null : f(g.wp_vistas_12m_articulo)) : '']],
           ['Wikidata', '', [dato(t('pf.d.wd_obras_adapt'), r.wd_obras_adaptadas ? f(r.wd_obras_adaptadas) : null)]],
           ['Open Library', 'ol', [dato(t('pf.d.ol_obras'), r.ol_n_obras ? f(r.ol_n_obras) : null), dato(t('pf.d.ol_rev_ag'), vacio(r.ol_revisiones) ? null : f(r.ol_revisiones)),
@@ -849,11 +854,11 @@
 
   async function visualizacion() {
     titulo(t('nav.visualizacion'));
-    const VISTAS_V = ['mapa', 'tiempo', 'familias', 'medida', 'cruces'], vista = deQ('v', VISTAS_V, 'mapa');
+    const VISTAS_V = ['mapa', 'tiempo', 'familias', 'medida', 'cruces', 'analisis'], vista = deQ('v', VISTAS_V, 'mapa');
     pon(`<h1>${t('nav.visualizacion')}</h1><p class="entrada">${t('vis.intro')}</p>
-      <nav class="pestanas">${VISTAS_V.map(v => `<a href="?v=${v}"${v === vista ? ' class="activo"' : ''}>${tx('vis.tab.' + v, t('vis.' + v))}</a>`).join('')}</nav>
+      <nav class="pestanas pest-vis">${VISTAS_V.map(v => `<a href="?v=${v}"${v === vista ? ' class="activo"' : ''}>${tx('vis.tab.' + v, t('vis.' + v))}</a>`).join('')}</nav>
       <div id="vis"><p class="cargando">${t('cargando')}</p></div><div class="vtip" id="vtip" hidden></div>`);
-    return { mapa: visMapa, tiempo: visTiempo, familias: visFamilias, cruces: visCruces, medida: visMedida }[vista]();
+    return { mapa: visMapa, tiempo: visTiempo, familias: visFamilias, cruces: visCruces, medida: visMedida, analisis: visAnalisis }[vista]();
   }
 
   // ---- mapa de autores por país: escenario oscuro, burbujas con el color de cada plataforma, ficha del país y su «huella»
@@ -1098,13 +1103,13 @@
       let l0 = Infinity, l1 = -Infinity; const lv = rows.map(o => { const l = Math.log10(o[campo]); if (l < l0) l0 = l; if (l > l1) l1 = l; return l; });
       l0 = Math.floor(l0); l1 = Math.max(l0 + 1, Math.ceil(l1));
       const Y = l => geo.H - geo.mb - ((l - l0) / (l1 - l0)) * (geo.H - geo.mb - geo.mt), b = bw();
-      pts = rows.map((o, i) => ({ o, v: o[campo], x: xAnio(o.anio) + (0.12 + 0.76 * hash01(o.obra_id)) * b, y: Y(lv[i]) }));
+      pts = rows.map((o, i) => ({ o, v: o[campo], x: xAnio(o.anio) + (0.03 + 0.94 * hash01(o.obra_id)) * b, y: Y(lv[i]) }));   // repartidos por todo el ancho del año, sin calles entre años
       ctx.clearRect(0, 0, geo.W, geo.H); ctx.font = `12px ${fuente}`;
       bandaAnio(ctx);
       ctx.strokeStyle = '#e6e6e6'; ctx.lineWidth = 1; ctx.fillStyle = '#666'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
       for (let e = l0; e <= l1; e++) { const y = Math.round(Y(e)) + 0.5; ctx.beginPath(); ctx.moveTo(geo.ml, y); ctx.lineTo(geo.W - geo.mr, y); ctx.stroke(); ctx.fillText(NFC.format(10 ** e), geo.ml - 8, y); }
       ctx.fillStyle = col;
-      const rp = rows.length > 8000 ? 1.5 : rows.length > 2000 ? 1.9 : 2.5, al = rows.length > 8000 ? 0.6 : rows.length > 2000 ? 0.72 : 0.85;
+      const rp = rows.length > 8000 ? 1.4 : rows.length > 2000 ? 1.8 : 2.5, al = rows.length > 8000 ? 0.42 : rows.length > 2000 ? 0.55 : 0.8;
       ctx.globalCompositeOperation = 'multiply';  // los puntos se multiplican: donde hay muchas obras, el color se intensifica
       for (const pase of [false, true]) {       // primero los demás años, luego el año elegido (encima y más intenso)
         if (pase && !st.anio) break;
@@ -1493,6 +1498,65 @@
   }
 
   // ---- coincidencias: en qué plataformas a la vez está cada obra en el top 10 % (diagrama UpSet: barras por combinación y puntos debajo)
+  // ------------------------------------------------------------------ visualización: análisis cultumétrico
+  // Ocho fichas desplegables. Cada cifra se calcula aquí con los datos de la plataforma; el comentario la lee con un concepto
+  // del libro Cultumetría crítica (citas literales verificadas, con la página de la parte española o inglesa según el idioma).
+  async function visAnalisis() {
+    const [filas, auts] = await Promise.all([datos('obras.csv'), datos('autores.csv')]);
+    const obras = unicas(filas), ag = auts.filter(a => a.periodo === 'global');
+    const top = k => obras.filter(o => o[k + '_top10'] === 1);
+    const cuota = (rows, pred, base) => { const b = base ? rows.filter(base) : rows; return b.length ? 100 * b.filter(pred).length / b.length : null; };
+    const porPl = (pred, base) => Object.fromEntries(KIS.map(k => [k, cuota(top(k), pred, base)]));
+    const pc = v => f(v, 1) + PC;
+    const fmt = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, typeof v === 'number' ? pc(v) : v]));
+    const y = l => (l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + (LANG === 'en' ? ' and ' : ' y ') + l[l.length - 1]);
+    // cuota del 1 % de obras con más valor bruto en cada plataforma
+    const top1 = k => { const v = obras.map(o => o[RAW[k]]).filter(x => !vacio(x) && x > 0).sort((a, b) => b - a), n = Math.max(1, Math.round(v.length / 100));
+      const tot = v.reduce((s, x) => s + x, 0); return tot ? 100 * v.slice(0, n).reduce((s, x) => s + x, 0) / tot : null; };
+
+    const ing = porPl(o => o.lengua_original === 'eng');
+    const esp = porPl(o => o.pais === 'ES'), usa = porPl(o => o.pais === 'US');
+    const muj = porPl(o => o.genero_obra === 'mujeres', o => o.genero_obra === 'mujeres' || o.genero_obra === 'hombres');
+    const lat = porPl(o => o.zona === 'LAT'), latAll = cuota(obras, o => o.zona === 'LAT');
+    const cuentaLat = new Map(); obras.forEach(o => { if (o.zona === 'LAT' && o.pais) cuentaLat.set(o.pais, (cuentaLat.get(o.pais) || 0) + 1); });
+    const paisesLat = [...cuentaLat.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([c]) => pais(c));
+    const conc = Object.fromEntries(KIS.map(k => [k, top1(k)]));
+    const tv = [1, 2, 3, 4].map(n => cuota(obras, o => o.transversalidad === n)), las4 = obras.filter(o => o.transversalidad === 4);
+    const ej = [...las4].sort((a, b) => (b.gd_valoraciones || 0) - (a.gd_valoraciones || 0)).slice(0, 4).map(o => enlace('obra', o.obra_id, o.titulo));
+    const conWp = cuota(obras, o => !!o.wikipedia_url);
+    const sne = [...ag].sort((a, b) => (b.gd_valoraciones || 0) - (a.gd_valoraciones || 0)).slice(0, 50).filter(a => vacio(a.wp_vistas));
+    const ccTop = top('cc'), enCc = Object.fromEntries(['gd', 'rb', 'wp'].map(k => [k, cuota(ccTop, o => o[k + '_top10'] === 1)]));
+    const noTrad = porPl(o => o.es_traduccion === 0);
+
+    const barrasPl = v => KIS.map(k => [PLAT[k], v[k], k]);
+    const FICHAS = [
+      { n: 1, p: 'gd', cifra: pc(ing.gd), v: fmt(ing), barras: barrasPl(ing), ir: 'rankings.html?tipo=obras&pl=gd' },
+      { n: 2, p: 'rb', cifra: pc(esp.rb), v: { ...fmt(esp), usgd: pc(usa.gd), usrb: pc(usa.rb) }, barras: barrasPl(esp), ir: 'visualizacion.html?v=mapa' },
+      { n: 3, p: 'wp', cifra: pc(muj.wp), v: fmt(muj), barras: barrasPl(muj), ir: 'rankings.html?tipo=autores&gen=F' },
+      { n: 4, p: 'rb', cifra: pc(latAll), v: { ...fmt(lat), all: pc(latAll), paises: y(paisesLat) }, barras: barrasPl(lat), ir: 'rankings.html?tipo=obras&zona=LAT' },
+      { n: 5, p: 'gd', cifra: pc(conc.gd), v: fmt(conc), barras: barrasPl(conc), ir: 'rankings.html?tipo=obras&pl=gd' },
+      { n: 6, p: '', cifra: f(las4.length), v: { p1: pc(tv[0]), n4: f(las4.length), ej: y(ej) }, barras: tv.map((v, i) => [i ? t('an.6.b', { n: i + 1 }) : t('an.6.b1'), v, '']), ir: 'visualizacion.html?v=cruces' },
+      { n: 7, p: 'wp', cifra: pc(conWp), v: { n: f(sne.length), nombres: y(sne.map(a => enlace('autor', a.persona_id, natural(a.nombre)))) }, barras: [[t('an.7.b'), conWp, 'wp']], ir: 'indicadores.html#ind-lim' },
+      { n: 8, p: 'cc', cifra: pc(100 - enCc.gd), cap: t('an.8.cap'), barras: ['gd', 'rb', 'wp'].map(k => [PLAT[k], enCc[k], k]), ir: 'rankings.html?tipo=obras&pl=cc',
+        v: { gd: pc(enCc.gd), m: pc(cuota(ccTop, o => (o.gd_valoraciones || 0) < 1000)), es: pc(esp.cc), esgd: pc(esp.gd), nt: pc(noTrad.cc), ntgd: pc(noTrad.gd) } },
+    ];
+    const n2 = i => String(i).padStart(2, '0');
+    const barra = ([rot, v, k]) => `<div class="an-b${k ? ' p-' + k : ''}"><span class="an-b-rot">${rot}</span><span class="an-b-pista"><i style="width:${Math.max(0, Math.min(100, v || 0)).toFixed(1)}%"></i></span><span class="an-b-v">${pc(v)}</span></div>`;
+    const ficha = F => `<details class="an-ficha" style="--p:${F.p ? `var(--c-${F.p})` : 'var(--tinta)'}">
+        <summary><span class="an-cab"><span class="ac-n">${n2(F.n)}</span><span class="an-tag">${t('an.' + F.n + '.tag')}</span><span class="an-mas" aria-hidden="true"></span></span>
+          <b class="an-cifra">${F.cifra}</b><span class="an-tit">${t('an.' + F.n + '.tit', F.v)}</span></summary>
+        <div class="an-cuerpo">
+          <div class="an-barras">${F.cap ? `<p class="an-b-cap">${F.cap}</p>` : ''}${F.barras.map(barra).join('')}</div>
+          <div class="an-txt"><p>${t('an.' + F.n + '.txt', F.v)}</p>
+            <blockquote class="an-cita"><p>${t('an.' + F.n + '.cita')}</p><cite>${t('an.fuente')}, ${t('an.p')} ${t('an.' + F.n + '.pag')}</cite></blockquote>
+            <a class="ir" href="${F.ir}">${t('an.' + F.n + '.ir')} →</a></div>
+        </div></details>`;
+    $('#vis').innerHTML = `<div class="escenario an">
+        <p class="an-intro">${t('an.intro', { libro: `<a href="https://doi.org/10.1515/9783112226995"><i>${t('an.libro')}</i></a>` })}</p>
+        <div class="an-fichas">${FICHAS.map(ficha).join('')}</div></div>
+      <div class="notas"><p>${t('an.nota')}</p></div>`;
+  }
+
   async function visCruces() {
     const obras = unicas(await datos('obras.csv'));
     const DEF = { per: 'global', fam: '', c: '1111' };
@@ -1838,7 +1902,7 @@
     const todas = unicas(obras), L = LANG, RAWK = { ...RAW, dl: 'dl_ediciones' };
     const nomKI = k => t('ki.' + k).replace(/\s*\([^)]*\)\s*$/, '');
     const SECC = ['flujo', 'ki', 'ej', 'der', 'cat', 'per', 'inc', 'lim'];
-    const h2 = (k, txt) => `<h2 id="ind-${k}">${txt}</h2>`;
+    const h2 = (k, txt) => `<h2 id="ind-${k}"><span class="ac-n">${String(SECC.indexOf(k) + 1).padStart(2, '0')}</span>${txt}</h2>`;
 
     // 0. Del dato a la plataforma: un embudo en el que el ancho de cada franja es proporcional a su cifra (base: los ISBN del corpus)
     const PL = r.plataformas || {}, base = r.corpus.isbn, an = v => Math.max(1.5, (100 * (v || 0)) / base);
@@ -1948,7 +2012,7 @@
         <p class="lim-n">${String(i).padStart(2, '0')}<span>${t('ind.lim.tag.' + i)}</span></p><p>${t('ind.lim.' + i)}</p></article>`).join('');
 
     pon(`<h1>${t('nav.indicadores')}</h1><p class="lede ind-lede">${t('ind.lede')}</p><p class="entrada">${t('ind.entrada')}</p>
-      <nav class="indice ind-ix" aria-label="${esc(t('ind.ix.aria'))}">${SECC.map(k => `<a href="#ind-${k}">${t('ind.ix.' + k)}</a>`).join('')}</nav>
+      <nav class="ac-indice ind-ix" aria-label="${esc(t('ind.ix.aria'))}">${SECC.map((k, i) => `<a href="#ind-${k}"><span class="ac-n">${String(i + 1).padStart(2, '0')}</span>${t('ind.ix.' + k)}</a>`).join('')}</nav>
       ${h2('flujo', t('ind.ix.flujo'))}<p class="sub-ind">${t('ind.fl.sub')}</p>${flujo}
       ${h2('ki', t('ind.ki.titulo'))}<p class="sub-ind">${t('ind.ki.sub')}</p>
       <div class="ki-fichas">${['gd', 'cc', 'rb', 'wp', 'dl'].map(fichaKI).join('')}</div>
@@ -2045,7 +2109,8 @@
         <div class="ac-personas">${[['DT', 'Daniel Torres-Salinas', 'ac.dev'], ['AG', 'Ana Gallego Cuiñas', 'ac.dev2']].map(([ini, nom, k]) => `
           <div class="ac-persona"><span class="ac-mono" aria-hidden="true">${ini}</span>
             <div><p class="ac-nombre">${nom}</p><p class="ac-rol">${t(k + '.rol')}</p><ul class="ac-cargos">${t(k + '.cargo').split('|').map(c => `<li>${c}</li>`).join('')}</ul></div></div>`).join('')}
-        </div></section>
+        </div>
+        <p class="ac-nota aviso-exp">${t('aviso.exp', { equipo: t('aviso.equipo') })}</p></section>
 
       <section class="ac-sec" id="ac-proyecto">${cab(1)}
         <div class="ac-g">
