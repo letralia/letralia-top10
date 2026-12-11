@@ -2,7 +2,9 @@
  "fecha_datos": "2026-12-11",
  "corpus": {
   "isbn": 344501,
-  "obras": 252854
+  "obras": 252854,
+  "autores": 97936,
+  "editoriales": 3765
  },
  "obras": 36226,
  "obras_grafo": 43865,
@@ -15,7 +17,7 @@
   "editoriales.csv": 1638,
   "ediciones.csv": 78232,
   "series.csv": 105588,
-  "diccionario.csv": 951,
+  "diccionario.csv": 957,
   "buscador.csv": 41192
  },
  "obras_por_corte": {

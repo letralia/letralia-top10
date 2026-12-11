@@ -123,6 +123,7 @@
       <header class="cab">
         <a class="marca" href="index.html"><img src="../assets/logo.png" alt=""><span>Letralia <b class="top10">TOP10</b></span></a>
         <nav>${NAV.map(p => `<a href="${p}.html"${act(p)}>${t('nav.' + p)}</a>`).join('')}</nav>
+        <a class="jugar-cab${PAGE === 'juego' ? ' activo' : ''}" href="juego.html" aria-label="${esc(t('juego.ayuda'))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.2 7.5h9.6c2.6 0 4.6 1.9 5 4.4l.7 4.3c.3 1.7-1 3.3-2.7 3.3-1 0-1.9-.5-2.4-1.3l-1.1-1.7H7.7l-1.1 1.7c-.5.8-1.4 1.3-2.4 1.3-1.7 0-3-1.6-2.7-3.3l.7-4.3c.4-2.5 2.4-4.4 5-4.4z"/><path d="M8.2 10.4v3.6M6.4 12.2H10"/><circle cx="15.4" cy="11.2" r="0.85"/><circle cx="17.7" cy="13.3" r="0.85"/></svg><span class="top10" aria-hidden="true">The Game!</span></a>
         <div class="idioma">${['es', 'en'].map(l => (l === LANG ? `<b class="lg">${BANDERA[l]}${l.toUpperCase()}</b>` : `<a class="lg" href="${esc(urlOtra)}" lang="${l}" hreflang="${l}" title="${l === 'es' ? 'Español' : 'English'}">${BANDERA[l]}${l.toUpperCase()}</a>`)).join('')}</div>
       </header>
       <main id="main"><p class="cargando">${t('cargando')}</p></main>
@@ -187,26 +188,23 @@
     titulo('');
     const r = await resumen();
     const lista = (items, fn) => `<ol>${items.map(i => `<li>${fn(i)}</li>`).join('')}</ol>`;
-    const ej = [r.top_obras[0] && enlace('obra', r.top_obras[0].obra_id, r.top_obras[0].titulo), r.top_autores[0] && enlace('autor', r.top_autores[0].persona_id, natural(r.top_autores[0].nombre)),
-      r.top_editoriales[0] && enlace('editorial', r.top_editoriales[0].editorial_id, r.top_editoriales[0].nombre)].filter(Boolean);
     // Barrita proporcional al primero de la lista (autores y editoriales)
     const barra = (n, max) => `<span class="ib" aria-hidden="true"><i style="width:${(100 * n / Math.max(max, 1)).toFixed(1)}%"></i></span>`;
     const maxA = Math.max(...r.top_autores.map(a => a.n_obras_incluidas)), maxE = Math.max(...r.top_editoriales.map(e => e.n_obras_incluidas));
-    const cifraIni = (tipo, n, sub) => `<a href="rankings.html?tipo=${tipo}"><b>${f(n)}</b><span class="et">${t(tipo)}</span>${sub ? `<span class="sub">${sub}</span>` : ''}<span class="ver">${t('inicio.rank.' + tipo)}</span></a>`;
+    const cifraIni = (tipo, n, sub) => `<a href="rankings.html?tipo=${tipo}"><b>${f(n)}</b><span class="et">${t(tipo)}</span>${sub ? `<span class="sub">${sub}</span>` : ''}<span class="ver">${ICO_ENT[tipo]}${t('inicio.rank.' + tipo)}</span></a>`;
     pon(`
       <div class="pl-raya" aria-hidden="true">${KIS.map(k => `<i class="p-${k}"></i>`).join('')}</div>
       <h1 class="lema">${t('lema')}</h1>
       <div class="busca busca-portada"><input type="search" id="q2" placeholder="${esc(t('inicio.buscar'))}" aria-label="${esc(t('inicio.buscar'))}" autocomplete="off"><div class="qres" id="qres2" hidden></div></div>
-      <p class="ejemplos">${t('inicio.ejemplos')} ${ej.join(' · ')}</p>
       <p class="entrada">${t('inicio.entrada')}</p>
-      <div class="cifras-inicio">${cifraIni('obras', r.obras, t('inicio.de_corpus', { n: f(r.corpus.obras) }))}${cifraIni('autores', r.autores)}${cifraIni('editoriales', r.editoriales)}</div>
+      <div class="cifras-inicio">${cifraIni('obras', r.obras, t('inicio.de_corpus', { n: f(r.corpus.obras) }))}${cifraIni('autores', r.autores, r.corpus.autores && t('inicio.de_corpus.autores', { n: f(r.corpus.autores) }))}${cifraIni('editoriales', r.editoriales, r.corpus.editoriales && t('inicio.de_corpus.editoriales', { n: f(r.corpus.editoriales) }))}</div>
       <div class="tres">
         <section><h3>${t('inicio.top.obras')}</h3>${lista(r.top_obras, o => `<span>${enlace('obra', o.obra_id, o.titulo)}<span class="sub">${esc(natural(o.autor))} · ${o.anio}</span></span>`)}
-          <a class="mas" href="rankings.html?tipo=obras">${t('inicio.ver')}</a></section>
+          <a class="mas" href="rankings.html?tipo=obras">${ICO_ENT.obras}${t('inicio.ver')}</a></section>
         <section><h3>${t('inicio.top.autores')}</h3>${lista(r.top_autores, a => `<span>${enlace('autor', a.persona_id, natural(a.nombre))}<span class="sub">${t('inicio.obras_top', { n: f(a.n_obras_incluidas) })}</span></span>${barra(a.n_obras_incluidas, maxA)}`)}
-          <a class="mas" href="rankings.html?tipo=autores">${t('inicio.ver')}</a></section>
+          <a class="mas" href="rankings.html?tipo=autores">${ICO_ENT.autores}${t('inicio.ver')}</a></section>
         <section><h3>${t('inicio.top.editoriales')}</h3>${lista(r.top_editoriales, e => `<span>${enlace('editorial', e.editorial_id, e.nombre)}<span class="sub">${t('inicio.obras_top', { n: f(e.n_obras_incluidas) })}</span></span>${barra(e.n_obras_incluidas, maxE)}`)}
-          <a class="mas" href="rankings.html?tipo=editoriales">${t('inicio.ver')}</a></section>
+          <a class="mas" href="rankings.html?tipo=editoriales">${ICO_ENT.editoriales}${t('inicio.ver')}</a></section>
       </div>`);
     buscador($('#q2'), $('#qres2'));
   }
@@ -1364,17 +1362,42 @@
         + grupoV('g-ver', t('vis.f.ver'), 'modo', [['separadas', t('vis.f.m.separadas')], ['apiladas', t('vis.f.m.apiladas')], ['proporcion', t('vis.f.m.proporcion')]], st.modo);
       $('#vf-nota').textContent = t('vis.f.nota.' + st.modo, { m: KIS.includes(st.med) ? PLAT[st.med] : t('vis.f.alguna') });
     }
+    let ledeT = null;
     function lede() {
-      let mejor = null;
-      (st.fam ? [st.fam] : FAM_TODAS).forEach(c => {
-        const q = KIS.map(k => [k, cuota(k, c)]).sort((a, b) => b[1] - a[1]);
-        if (q[0][1] < 1 && !st.fam) return;
-        const lo = q[q.length - 1], razon = q[0][1] / Math.max(lo[1], 0.1);
-        if (!mejor || razon > mejor.razon) mejor = { c, hi: q[0], lo, razon };
-      });
-      if (!mejor) { $('#vf-lede').innerHTML = ''; return; }
-      const num = ([k, v]) => `<em style="color:${COLM(k)}">${f(v, 1)}${PC}</em>`;
-      $('#vf-lede').innerHTML = t(mejor.razon < 1.3 ? 'vis.f.lede.igual' : 'vis.f.lede', { fam: `<b>${esc(famCorta(mejor.c))}</b>`, a: num(mejor.hi), pa: PLAT[mejor.hi[0]], b: num(mejor.lo), pb: PLAT[mejor.lo[0]] });
+      // Una sola frase, de una sola plataforma. Si hay varias que contar, se alternan.
+      clearInterval(ledeT);
+      const num = (k, v) => `<em style="color:${COLM(k)}">${f(v, 1)}${PC}</em>`;
+      const puesto = (k, c) => 1 + FAM_TODAS.filter(x => cuota(k, x) > cuota(k, c)).length;
+      const ord = n => (LANG === 'es' ? `${n}.ª` : ['', '1st', '2nd', '3rd'][n]);
+      const frase = (clave, k, c, extra) => t(clave, Object.assign({ fam: `<b>${esc(famCorta(c))}</b>`, pa: PLAT[k], a: num(k, cuota(k, c)) }, extra));
+      let hechos = [];
+      if (st.fam) {
+        // familia elegida: una frase por cada plataforma en la que está entre las tres primeras
+        KIS.map(k => [k, cuota(k, st.fam), puesto(k, st.fam)]).sort((a, b) => b[1] - a[1]).forEach(([k, v, p]) => { if (v > 0 && p <= 3) hechos.push([k, frase(p === 1 ? 'vis.f.lede.lider' : 'vis.f.lede.puesto', k, st.fam, { n: ord(p) })]); });
+        if (!hechos.length) { const k = KIS.slice().sort((a, b) => cuota(b, st.fam) - cuota(a, st.fam))[0]; if (cuota(k, st.fam) > 0) hechos.push([k, frase('vis.f.lede.mas', k, st.fam)]); }
+      } else {
+        // sin familia elegida: en cada plataforma, la familia que más destaca allí frente a las otras tres
+        const usadas = new Set();
+        KIS.forEach(k => {
+          const c = FAM_TODAS.filter(x => cuota(k, x) >= 3 && !usadas.has(x) && KIS.every(o => cuota(o, x) <= cuota(k, x)))       // solo familias cuyo mayor peso está de verdad en esta plataforma
+            .map(x => [x, cuota(k, x) / Math.max(0.1, KIS.filter(o => o !== k).reduce((s, o) => s + cuota(o, x), 0) / (KIS.length - 1))]).sort((a, b) => b[1] - a[1])[0];
+          if (c && c[1] >= 1.15) { usadas.add(c[0]); hechos.push([k, frase('vis.f.lede.mas', k, c[0])]); }
+        });
+      }
+      hechos = hechos.sort((a, b) => (b[0] === st.med) - (a[0] === st.med)).map(h => h[1]);       // primero, la plataforma que se está mirando
+      const caja = $('#vf-lede'); let i = 0;
+      const pinta = () => {
+        caja.innerHTML = !hechos.length ? '' : hechos[i] + (hechos.length > 1 ? `<span class="lede-puntos">${hechos.map((_, j) => `<button data-lede="${j}"${j === i ? ' class="act"' : ''} aria-label="${j + 1}/${hechos.length}"></button>`).join('')}</span>` : '');
+      };
+      pinta();
+      caja.onclick = e => { const b = e.target.closest('[data-lede]'); if (b) { i = +b.dataset.lede; pinta(); } };
+      if (hechos.length > 1 && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+        ledeT = setInterval(() => {
+          if (!document.body.contains(caja)) return clearInterval(ledeT);
+          if (caja.matches(':hover')) return;
+          caja.classList.add('cambia'); setTimeout(() => { i = (i + 1) % hechos.length; pinta(); caja.classList.remove('cambia'); }, 260);
+        }, 6000);
+      }
     }
     function grafica() {
       const cont = $('#vf-graf'), W = cont.clientWidth;
@@ -2145,7 +2168,20 @@
   }
 
   // ------------------------------------------------------------------ arranque
-  const PAGINAS = { index: inicio, rankings, visualizacion, obra: perfilObra, autor: () => perfilAgente(true), editorial: () => perfilAgente(false), indicadores, descargas, acerca };
+  /* ---------- juego: «Asalto a la cima», incrustado como una sección más ---------- */
+  function juego() {
+    titulo(t('juego.titulo'));
+    pon(`<iframe class="juego-marco" id="juego-marco" src="../juego/index.html?lang=${LANG}&dentro=1" title="${esc(t('juego.ayuda'))}"></iframe>`);
+    // el marco crece con el juego: mismo origen, así que se mide su documento
+    const m = $('#juego-marco');
+    m.addEventListener('load', () => {
+      const d = m.contentDocument; if (!d) return;
+      const ajusta = () => { m.style.height = Math.max(420, d.body.scrollHeight + 8) + 'px'; };
+      ajusta(); if (window.ResizeObserver) new ResizeObserver(ajusta).observe(d.body); else setInterval(ajusta, 500);
+    });
+  }
+
+  const PAGINAS = { juego, index: inicio, rankings, visualizacion, obra: perfilObra, autor: () => perfilAgente(true), editorial: () => perfilAgente(false), indicadores, descargas, acerca };
   datos('diccionario.csv').then(rows => {
     DIC = rows; rows.forEach(r => { T[r.clave] = r; });
     marco();
