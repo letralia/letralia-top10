@@ -7,6 +7,7 @@ Letralia TOP10 es una plataforma web estática y bilingüe (español e inglés) 
 *Letralia TOP10 is a static, bilingual (Spanish and English) website showing the works of fiction published in Spain between 2001 and 2025 that sit in the top 10% of their subject and period on Goodreads, public libraries (CCBIP), university libraries (REBIUN) or Wikipedia, with their authors and publishers.*
 
 - **Web**: [https://letralia.github.io/letralia-top10/](https://letralia.github.io/letralia-top10/)
+- **DOI de la web / Website DOI**: v1.0 [https://doi.org/10.5281/zenodo.25082008](https://doi.org/10.5281/zenodo.25082008) · todas las versiones / all versions [https://doi.org/10.5281/zenodo.25082007](https://doi.org/10.5281/zenodo.25082007)
 - **Datos / Data**: [https://doi.org/10.5281/zenodo.25079749](https://doi.org/10.5281/zenodo.25079749)
 - **Proyecto / Project**: LETRAL-IA, [letralia.eu](https://letralia.eu)
 
@@ -36,7 +37,7 @@ El mapa de la sección Visualización usa las siluetas de países de Natural Ear
 
 ## Cómo citar / How to cite
 
-Torres-Salinas, D. y Gallego Cuiñas, A. (2026). Letralia TOP10: la cima de la ficción editada en España, 2001-2025 [plataforma web], versión 1.0. Proyecto LETRAL-IA, Universidad de Granada. https://letralia.github.io/letralia-top10/
+Torres-Salinas, D. y Gallego Cuiñas, A. (2026). Letralia TOP10: la cima de la ficción editada en España, 2001-2025 [plataforma web], versión 1.0. Proyecto LETRAL-IA, Universidad de Granada. Zenodo. https://doi.org/10.5281/zenodo.25082008
 
 ## Uso de inteligencia artificial
 
