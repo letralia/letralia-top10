@@ -749,7 +749,7 @@ ac.lic.fin,texto,Letralia TOP10 es un proyecto de investigación sin ánimo de l
 ac.lic.nota,texto,"Los informes y el dataset depositados en Zenodo conservan su propia licencia, indicada en su ficha de Descargas.","The reports and the dataset deposited in Zenodo keep their own licence, stated on their card in Downloads.",,,,,,,,,
 ac.lic.ver,texto,Texto de la licencia,Licence text,,,,,,,,,
 ac.citar,texto,Cómo citar,How to cite,,,,,,,,,
-cita.plataforma,texto,"Torres-Salinas, D. y Gallego Cuiñas, A. (2026). Letralia TOP10: la cima de la ficción editada en España, 2001-2025 [plataforma web], versión 1.0. Proyecto LETRAL-IA, Universidad de Granada. https://letralia.github.io/letralia-top10/","Torres-Salinas, D. and Gallego Cuiñas, A. (2026). Letralia TOP10: the top of fiction published in Spain, 2001-2025 [web platform], version 1.0. LETRAL-IA project, University of Granada. https://letralia.github.io/letralia-top10/",,,,,,,,,
+cita.plataforma,texto,"Torres-Salinas, D. y Gallego Cuiñas, A. (2026). Letralia TOP10: la cima de la ficción editada en España, 2001-2025 [plataforma web], versión 1.0. Proyecto LETRAL-IA, Universidad de Granada. Zenodo. https://doi.org/10.5281/zenodo.25082008","Torres-Salinas, D. and Gallego Cuiñas, A. (2026). Letralia TOP10: the top of fiction published in Spain, 2001-2025 [web platform], version 1.0. LETRAL-IA project, University of Granada. Zenodo. https://doi.org/10.5281/zenodo.25082008",,,,,,,,,
 ac.cita.web,texto,La plataforma,The platform,,,,,,,,,
 ac.cita.datos,texto,Los datos,The data,,,,,,,,,
 ac.version,texto,"Versión 1.0, diciembre de 2026. Datos de 2001 a 2025.","Version 1.0, December 2026. Data from 2001 to 2025.",,,,,,,,,
