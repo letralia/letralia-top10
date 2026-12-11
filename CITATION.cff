@@ -1,0 +1,28 @@
+cff-version: 1.2.0
+message: "Si usas Letralia TOP10, cítalo así. / If you use Letralia TOP10, please cite it as below."
+type: software
+title: "Letralia TOP10: la cima de la ficción editada en España, 2001-2025"
+version: "1.0"
+date-released: 2026-12-11
+license: CC-BY-NC-ND-4.0
+url: "https://letralia.eu"
+authors:
+  - family-names: "Torres-Salinas"
+    given-names: "Daniel"
+    affiliation: "Universidad de Granada"
+  - family-names: "Gallego Cuiñas"
+    given-names: "Ana"
+    affiliation: "Universidad de Granada"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25079749"
+    description: "Datos de la plataforma en Zenodo / Platform data in Zenodo"
+keywords:
+  - cultumetría
+  - ficción
+  - mercado editorial
+  - España
+  - lectura
+  - bibliotecas
+  - Goodreads
+  - Wikipedia

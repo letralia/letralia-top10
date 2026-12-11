@@ -1,0 +1,269 @@
+{
+ "fecha_datos": "2026-12-11",
+ "corpus": {
+  "isbn": 344501,
+  "obras": 252854
+ },
+ "obras": 36226,
+ "obras_grafo": 43865,
+ "autores": 4513,
+ "editoriales": 453,
+ "ediciones": 78232,
+ "filas": {
+  "obras.csv": 43865,
+  "autores.csv": 13203,
+  "editoriales.csv": 1638,
+  "ediciones.csv": 78232,
+  "series.csv": 105588,
+  "diccionario.csv": 885,
+  "buscador.csv": 41192
+ },
+ "obras_por_corte": {
+  "2001-2008": 4899,
+  "2009-2016": 14565,
+  "2017-2025": 24401
+ },
+ "transversalidad": {
+  "1": 33695,
+  "2": 8033,
+  "3": 2017,
+  "4": 120
+ },
+ "plataformas": {
+  "gd": {
+   "con_dato": 244040,
+   "top10": 24384
+  },
+  "cc": {
+   "con_dato": 173647,
+   "top10": 17358
+  },
+  "rb": {
+   "con_dato": 140426,
+   "top10": 13588
+  },
+  "wp": {
+   "con_dato": 9796,
+   "top10": 962
+  }
+ },
+ "cobertura_autores_pct": 74.5,
+ "cobertura_editoriales_pct": 96.5,
+ "sin_genero_autores": 278,
+ "top_obras": [
+  {
+   "obra_id": "O33b54d18a267",
+   "titulo": "El cuento de la criada",
+   "autor": "Atwood, Margaret",
+   "anio": 2008,
+   "transversalidad": 4,
+   "gd_top10": 1,
+   "cc_top10": 1,
+   "rb_top10": 1,
+   "wp_top10": 1
+  },
+  {
+   "obra_id": "Oa66002e61657",
+   "titulo": "Fahrenheit 451",
+   "autor": "Bradbury, Ray",
+   "anio": 2009,
+   "transversalidad": 4,
+   "gd_top10": 1,
+   "cc_top10": 1,
+   "rb_top10": 1,
+   "wp_top10": 1
+  },
+  {
+   "obra_id": "O4f8752d4d5d7",
+   "titulo": "Un mundo feliz",
+   "autor": "Huxley, Aldous",
+   "anio": 2003,
+   "transversalidad": 4,
+   "gd_top10": 1,
+   "cc_top10": 1,
+   "rb_top10": 1,
+   "wp_top10": 1
+  },
+  {
+   "obra_id": "Odc4aefd6c91f",
+   "titulo": "La luz que no puedes ver",
+   "autor": "Doerr, Anthony",
+   "anio": 2015,
+   "transversalidad": 4,
+   "gd_top10": 1,
+   "cc_top10": 1,
+   "rb_top10": 1,
+   "wp_top10": 1
+  },
+  {
+   "obra_id": "Oe0b8ac07d3fd",
+   "titulo": "El problema de los tres cuerpos (Trilogía de los Tres Cuerpos 1)",
+   "autor": "Liu, Cixin",
+   "anio": 2016,
+   "transversalidad": 4,
+   "gd_top10": 1,
+   "cc_top10": 1,
+   "rb_top10": 1,
+   "wp_top10": 1
+  },
+  {
+   "obra_id": "O29f9d94b8c77",
+   "titulo": "Matar a un ruiseñor",
+   "autor": "Lee, Harper",
+   "anio": 2006,
+   "transversalidad": 4,
+   "gd_top10": 1,
+   "cc_top10": 1,
+   "rb_top10": 1,
+   "wp_top10": 1
+  },
+  {
+   "obra_id": "Oc5051b7d7e42",
+   "titulo": "1984",
+   "autor": "Orwell, George",
+   "anio": 2003,
+   "transversalidad": 4,
+   "gd_top10": 1,
+   "cc_top10": 1,
+   "rb_top10": 1,
+   "wp_top10": 1
+  },
+  {
+   "obra_id": "O732f6818b87e",
+   "titulo": "Ready Player One",
+   "autor": "Cline, Ernest",
+   "anio": 2011,
+   "transversalidad": 4,
+   "gd_top10": 1,
+   "cc_top10": 1,
+   "rb_top10": 1,
+   "wp_top10": 1
+  },
+  {
+   "obra_id": "O302cb2485f87",
+   "titulo": "Yo antes de ti (Antes de ti 1)",
+   "autor": "Moyes, Jojo",
+   "anio": 2014,
+   "transversalidad": 4,
+   "gd_top10": 1,
+   "cc_top10": 1,
+   "rb_top10": 1,
+   "wp_top10": 1
+  },
+  {
+   "obra_id": "O5106fff2849b",
+   "titulo": "La chica del tren",
+   "autor": "Hawkins, Paula",
+   "anio": 2017,
+   "transversalidad": 4,
+   "gd_top10": 1,
+   "cc_top10": 1,
+   "rb_top10": 1,
+   "wp_top10": 1
+  }
+ ],
+ "top_autores": [
+  {
+   "persona_id": "P03ba2d2a1da5",
+   "nombre": "Roberts, Nora",
+   "n_obras_incluidas": 281
+  },
+  {
+   "persona_id": "Pc371e9bb1781",
+   "nombre": "Goscinny, René",
+   "n_obras_incluidas": 165
+  },
+  {
+   "persona_id": "P627535418593",
+   "nombre": "Oda, Eiichiro",
+   "n_obras_incluidas": 150
+  },
+  {
+   "persona_id": "P0a3757aea171",
+   "nombre": "Verne, Julio",
+   "n_obras_incluidas": 135
+  },
+  {
+   "persona_id": "Pb57afb5bf5d1",
+   "nombre": "Gaiman, Neil",
+   "n_obras_incluidas": 125
+  },
+  {
+   "persona_id": "P93e200d448cc",
+   "nombre": "Maxwell, Megan",
+   "n_obras_incluidas": 119
+  },
+  {
+   "persona_id": "Pdba41ba009eb",
+   "nombre": "Conan Doyle, Arthur",
+   "n_obras_incluidas": 115
+  },
+  {
+   "persona_id": "P879cb6ca8865",
+   "nombre": "Kishimoto, Masashi",
+   "n_obras_incluidas": 109
+  },
+  {
+   "persona_id": "Pbd47c5626245",
+   "nombre": "Blyton, Enid",
+   "n_obras_incluidas": 100
+  },
+  {
+   "persona_id": "P4feb2c1acd9a",
+   "nombre": "Coelho, Paulo",
+   "n_obras_incluidas": 99
+  }
+ ],
+ "top_editoriales": [
+  {
+   "editorial_id": "Ed1aa125ae80d",
+   "nombre": "Debolsillo",
+   "n_obras_incluidas": 2174
+  },
+  {
+   "editorial_id": "E8947902b6a45",
+   "nombre": "Booket",
+   "n_obras_incluidas": 1586
+  },
+  {
+   "editorial_id": "Ea10854689352",
+   "nombre": "Norma Editorial",
+   "n_obras_incluidas": 1421
+  },
+  {
+   "editorial_id": "Eaa844bc92269",
+   "nombre": "Alfaguara",
+   "n_obras_incluidas": 1187
+  },
+  {
+   "editorial_id": "E1b1beea4268a",
+   "nombre": "Editorial Planeta",
+   "n_obras_incluidas": 1134
+  },
+  {
+   "editorial_id": "Eeac600c2f69e",
+   "nombre": "Editorial Anagrama",
+   "n_obras_incluidas": 1087
+  },
+  {
+   "editorial_id": "E0d0276485914",
+   "nombre": "Planeta Cómic",
+   "n_obras_incluidas": 1003
+  },
+  {
+   "editorial_id": "E0d3d0d799adb",
+   "nombre": "B de Bolsillo",
+   "n_obras_incluidas": 954
+  },
+  {
+   "editorial_id": "E958970d04b54",
+   "nombre": "B",
+   "n_obras_incluidas": 915
+  },
+  {
+   "editorial_id": "E1387d1905273",
+   "nombre": "ECC Ediciones",
+   "n_obras_incluidas": 893
+  }
+ ]
+}
