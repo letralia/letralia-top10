@@ -5,7 +5,8 @@ title: "Letralia TOP10: la cima de la ficción editada en España, 2001-2025"
 version: "1.0"
 date-released: 2026-12-11
 license: CC-BY-NC-ND-4.0
-url: "https://letralia.eu"
+url: "https://letralia.github.io/letralia-top10/"
+repository-code: "https://github.com/letralia/letralia-top10"
 authors:
   - family-names: "Torres-Salinas"
     given-names: "Daniel"
